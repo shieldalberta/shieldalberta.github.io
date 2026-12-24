@@ -363,6 +363,8 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         <div class="form-actions">
           <button type="submit" class="btn btn-amber">💬 Text this quote</button>
           <button type="button" class="btn btn-whatsapp" id="whatsappLead">🟢 WhatsApp this quote</button>
+          <button type="button" class="btn btn-amber desktop-only" id="emailLead">✉️ Email this quote</button>
+          <a class="btn desktop-only" style="background:#2ea36b;color:#fff;text-align:center;text-decoration:none" href="tel:+16478328477">📞 Call 647-832-8477</a>
         </div>
         <p id="formMsg" role="status" aria-live="polite"></p>
         <p class="form-note">Both buttons open your own messaging app with the details filled in — just press send. We only use your details to respond to this request.</p>
@@ -524,6 +526,33 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     openLink("https://wa.me/"+PHONE+"?text="+encodeURIComponent(leadText()),true);
   });
 })();
+</script>
+<style>
+.desktop-only{display:none!important}
+@media(min-width:900px){.desktop-only{display:block!important;width:100%} #whatsappLead,button[type=submit].btn-amber{display:none!important}}
+.seo-links{max-width:1100px;margin:40px auto;padding:24px;line-height:2}
+.seo-links a{color:#ffb52e;margin-right:18px;white-space:nowrap}
+</style>
+<section class="seo-links"><h2>Business alarm services by city</h2>
+<a href="/calgary-business-alarm-installation.html">Calgary Business Alarm</a>
+<a href="/edmonton-business-alarm-installation.html">Edmonton Business Alarm</a>
+<a href="/chestermere-business-alarm-installation.html">Chestermere Business Alarm</a>
+<a href="/business-security-cameras-calgary.html">Calgary Business Cameras</a>
+<a href="/business-security-cameras-edmonton.html">Edmonton Business Cameras</a>
+<a href="/retail-store-alarm-system.html">Retail Store Alarm</a>
+<a href="/restaurant-alarm-system.html">Restaurant Alarm</a>
+<a href="/warehouse-alarm-system.html">Warehouse Alarm</a>
+<a href="/24-7-alarm-monitoring.html">24/7 Alarm Monitoring</a>
+<a href="/beat-any-written-quote.html">Beat Any Written Quote</a>
+<a href="/alarm-system-upgrade.html">Alarm System Upgrade</a>
+<a href="/new-business-security-checklist.html">New Business Checklist</a>
+</section>
+<script>
+document.getElementById('emailLead')?.addEventListener('click',function(){
+ var f=document.querySelector('form'); var data=f?new FormData(f):new FormData(); var lines=[];
+ data.forEach(function(v,k){if(v)lines.push(k+': '+v)});
+ location.href='mailto:info@shieldalberta.com?subject='+encodeURIComponent('ShieldAlberta quote request')+'&body='+encodeURIComponent(lines.join('\n')||'Please contact me for a free site survey.');
+});
 </script>
 </body>
 </html>
