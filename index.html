@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-  <meta name="google-site-verification" content="ISuIknEZTe0f5rDw9IA19Bdchz6iMsG3LoYiuCnn_h8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
@@ -187,7 +186,15 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   .form-actions .btn{flex:1}
 }
 @media print{.topbar,.mobilebar,.form-actions{display:none}section{padding:24px 0}}
-.monitor-pill,.hero-monitor{white-space:nowrap;font-size:clamp(13px,3.6vw,16px)!important} .monitor-pill *{white-space:nowrap}.hero-offer{white-space:nowrap!important;font-size:clamp(13px,3.8vw,17px)!important;padding-left:14px!important;padding-right:14px!important} .hero-offer span{white-space:nowrap!important}body{font-size:15.5px!important} .hero h1{font-size:clamp(38px,11vw,62px)!important} .lede{font-size:17px!important;line-height:1.55!important} h2{font-size:clamp(29px,7vw,42px)!important} .sub{font-size:16px!important} .btn{font-size:15.5px!important;padding:12px 18px!important;white-space:nowrap!important} .ticks li{font-size:15.5px!important} summary{font-size:16px!important} header,.site-header{opacity:1!important} @media(max-width:900px){body{padding-bottom:86px!important} .plan-list li,.plan li{font-size:15px!important}}header,.topbar,.site-header{background:#08111f!important;backdrop-filter:none!important}.trust{max-width:34em}.form-actions,.lead-actions{display:flex;flex-direction:column!important;gap:10px}.form-actions .btn,.lead-actions .btn{width:100%}@media(max-width:560px){.brand{font-size:20px!important}.topnav .call{font-size:12.5px!important;white-space:nowrap}}</style>
+.monitor-pill,.hero-monitor{white-space:nowrap;font-size:clamp(13px,3.6vw,16px)!important} .monitor-pill *{white-space:nowrap}.hero-offer{white-space:nowrap!important;font-size:clamp(13px,3.8vw,17px)!important;padding-left:14px!important;padding-right:14px!important} .hero-offer span{white-space:nowrap!important}body{font-size:15.5px!important} .hero h1{font-size:clamp(38px,11vw,62px)!important} .lede{font-size:17px!important;line-height:1.55!important} h2{font-size:clamp(29px,7vw,42px)!important} .sub{font-size:16px!important} .btn{font-size:15.5px!important;padding:12px 18px!important;white-space:nowrap!important} .ticks li{font-size:15.5px!important} summary{font-size:16px!important} header,.site-header{opacity:1!important} @media(max-width:900px){body{padding-bottom:86px!important} .plan-list li,.plan li{font-size:15px!important}}header,.topbar,.site-header{background:#08111f!important;backdrop-filter:none!important}.trust{max-width:34em}.form-actions,.lead-actions{display:flex;flex-direction:column!important;gap:10px}.form-actions .btn,.lead-actions .btn{width:100%}@media(max-width:560px){.brand{font-size:20px!important}.topnav .call{font-size:12.5px!important;white-space:nowrap}}
+.quote-actions .btn{width:100%}
+.seo-links{max-width:1100px;margin:40px auto;padding:24px;line-height:2}.seo-links a{color:#ffb52e;margin-right:18px;white-space:nowrap}
+.btn-email{background:var(--amber);color:#1a1200}
+.btn-call{background:#2ea36b;color:#fff}
+.btn-copy{background:transparent;border-color:#3d5268;color:#fff}
+#copyFallback{width:100%;min-height:110px;margin-top:12px;background:#162636;border:1px solid var(--panel-line);border-radius:9px;color:#fff;padding:11px 13px}
+@media(min-width:900px){.mobile-only{display:none!important}}
+</style>
 </head>
 <body>
 
@@ -278,9 +285,10 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         </ul>
         <div class="plan-actions">
           <button type="button" class="btn btn-amber" id="planUse">Use this setup</button>
-          <button type="button" class="btn btn-textsetup" id="planTextBtn">💬 Text this setup</button>
+          <a class="btn btn-textsetup mobile-only" id="planTextBtn" href="sms:+16478328477">💬 Text this setup</a>
+          <a class="btn btn-textsetup" id="planEmailBtn" href="mailto:info@shieldalberta.com?subject=ShieldAlberta%20quote%20request">✉️ Email this setup</a>
         </div>
-        <p class="plan-note" id="planMsg">Texting opens your messaging app with this setup already typed — just press send. No prices guessed online: your written quote is itemised.</p>
+        <p class="plan-note" id="planMsg">Opens your messaging or email app with this setup already typed — just press send there. Nothing is sent until you do. No prices guessed online: your written quote is itemised.</p>
       </div>
     </div>
   </div>
@@ -361,14 +369,16 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
           <div class="field full"><label for="fAddress">Business address</label><input id="fAddress" name="address" autocomplete="street-address" placeholder="Street address"></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false">Beat my written quote</button>
-        <div class="form-actions">
-          <button type="submit" class="btn btn-amber">💬 Text this quote</button>
-          <button type="button" class="btn btn-whatsapp" id="whatsappLead">🟢 WhatsApp this quote</button>
-          <button type="button" class="btn btn-amber desktop-only" id="emailLead">✉️ Email this quote</button>
-          <a class="btn desktop-only" style="background:#2ea36b;color:#fff;text-align:center;text-decoration:none" href="tel:+16478328477">📞 Call 647-832-8477</a>
+        <div class="form-actions quote-actions">
+          <a class="btn btn-amber mobile-only" id="textLead" href="sms:+16478328477">💬 Text this quote</a>
+          <a class="btn btn-whatsapp" id="whatsappLead" href="https://wa.me/16478328477">🟢 WhatsApp this quote</a>
+          <a class="btn btn-email" id="emailLead" href="mailto:info@shieldalberta.com?subject=ShieldAlberta%20quote%20request">✉️ Email this quote</a>
+          <a class="btn btn-call" id="callLead" href="tel:+16478328477">📞 Call 647-832-8477</a>
+          <button type="button" class="btn btn-copy" id="copyLead">📋 Copy quote details</button>
         </div>
+        <textarea id="copyFallback" readonly hidden aria-label="Your quote details to copy"></textarea>
         <p id="formMsg" role="status" aria-live="polite"></p>
-        <p class="form-note">Both buttons open your own messaging app with the details filled in — just press send. We only use your details to respond to this request.</p>
+        <p class="form-note">These open your own text, WhatsApp or email app with the details filled in — nothing is sent until you press send there. No app opening? Use Copy quote details and paste it into a text or email to 647-832-8477 / info@shieldalberta.com. We only use your details to respond to this request.</p>
       </form>
     </div>
   </div>
@@ -468,9 +478,16 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       updatePlan();
     });
   });
-  document.getElementById("planTextBtn").addEventListener("click",function(){
-    document.getElementById("planMsg").textContent="Opening your messaging app with this setup typed in — just press send.";
-    openLink("sms:+"+PHONE+"?&body="+encodeURIComponent(planSummary(updatePlan())),false);
+  function refreshPlanLinks(){
+    var body=encodeURIComponent(planSummary(updatePlan()));
+    document.getElementById("planTextBtn").href="sms:+"+PHONE+"?&body="+body;
+    document.getElementById("planEmailBtn").href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+body;
+  }
+  ["planTextBtn","planEmailBtn"].forEach(function(id){
+    document.getElementById(id).addEventListener("click",function(){
+      refreshPlanLinks();
+      document.getElementById("planMsg").textContent="Opening your app with this setup typed in — press send there. Nothing is sent yet.";
+    });
   });
   document.getElementById("planUse").addEventListener("click",function(){
     var r=updatePlan();
@@ -480,7 +497,9 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     document.getElementById("quote").scrollIntoView({behavior:"smooth"});
     setTimeout(function(){document.getElementById("fName").focus({preventScroll:true});},600);
   });
-  updatePlan();
+  updatePlan(); refreshPlanLinks();
+  document.querySelector(".planner").addEventListener("input",refreshPlanLinks);
+  document.querySelector(".planner").addEventListener("click",function(){setTimeout(refreshPlanLinks,0);});
 
   /* ---- lead form: Text / WhatsApp ---- */
   var form=document.getElementById("leadForm");
@@ -515,25 +534,43 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     msg.textContent="";
     return true;
   }
-  form.addEventListener("submit",function(e){
-    e.preventDefault();
-    if(!valid())return;
-    msg.textContent="Opening your messaging app — just press send.";
-    openLink("sms:+"+PHONE+"?&body="+encodeURIComponent(leadText()),false);
+  function refreshLeadLinks(){
+    var body=encodeURIComponent(leadText());
+    document.getElementById("textLead").href="sms:+"+PHONE+"?&body="+body;
+    document.getElementById("whatsappLead").href="https://wa.me/"+PHONE+"?text="+body;
+    document.getElementById("emailLead").href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+body;
+  }
+  form.addEventListener("input",refreshLeadLinks);
+  form.addEventListener("change",refreshLeadLinks);
+  quoteToggle.addEventListener("click",function(){setTimeout(refreshLeadLinks,0);});
+  refreshLeadLinks();
+  form.addEventListener("submit",function(e){e.preventDefault();});
+  [["textLead","your messaging app"],["whatsappLead","WhatsApp"],["emailLead","your email app"]].forEach(function(pair){
+    document.getElementById(pair[0]).addEventListener("click",function(e){
+      refreshLeadLinks();
+      if(!valid()){e.preventDefault();return;}
+      msg.textContent="Opening "+pair[1]+" with your details filled in — press send there. Nothing is sent yet. If nothing opens, use Copy quote details below.";
+    });
   });
-  document.getElementById("whatsappLead").addEventListener("click",function(){
-    if(!valid())return;
-    msg.textContent="Opening WhatsApp — just press send.";
-    openLink("https://wa.me/"+PHONE+"?text="+encodeURIComponent(leadText()),true);
+  document.getElementById("callLead").addEventListener("click",function(){
+    msg.textContent="Calling 647-832-8477 — if nothing happens, dial that number.";
+  });
+  document.getElementById("copyLead").addEventListener("click",function(){
+    var text=leadText()+"\n\nSend to: 647-832-8477 or info@shieldalberta.com";
+    var fallback=document.getElementById("copyFallback");
+    function showFallback(){
+      fallback.value=text;fallback.hidden=false;fallback.focus();fallback.select();
+      msg.textContent="Copy didn't work automatically — your details are shown above, selected. Copy them and paste into a text or email.";
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(function(){
+        fallback.hidden=true;
+        msg.textContent="Copied. Paste it into a text to 647-832-8477 or an email to info@shieldalberta.com.";
+      },showFallback);
+    }else{showFallback();}
   });
 })();
 </script>
-<style>
-.desktop-only{display:none!important}
-@media(min-width:900px){.desktop-only{display:block!important;width:100%} #whatsappLead,button[type=submit].btn-amber{display:none!important}}
-.seo-links{max-width:1100px;margin:40px auto;padding:24px;line-height:2}
-.seo-links a{color:#ffb52e;margin-right:18px;white-space:nowrap}
-</style>
 <section class="seo-links"><h2>Business alarm services by city</h2>
 <a href="/calgary-business-alarm-installation.html">Calgary Business Alarm</a>
 <a href="/edmonton-business-alarm-installation.html">Edmonton Business Alarm</a>
@@ -548,12 +585,5 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
 <a href="/alarm-system-upgrade.html">Alarm System Upgrade</a>
 <a href="/new-business-security-checklist.html">New Business Checklist</a>
 </section>
-<script>
-document.getElementById('emailLead')?.addEventListener('click',function(){
- var f=document.querySelector('form'); var data=f?new FormData(f):new FormData(); var lines=[];
- data.forEach(function(v,k){if(v)lines.push(k+': '+v)});
- location.href='mailto:info@shieldalberta.com?subject='+encodeURIComponent('ShieldAlberta quote request')+'&body='+encodeURIComponent(lines.join('\n')||'Please contact me for a free site survey.');
-});
-</script>
 </body>
 </html>
