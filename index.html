@@ -395,7 +395,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
               <option>10:00-11:00 PM</option>
               <option>11:00 PM-12:00 AM</option>
             </select></div>
-          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions powered by Geoapify / OpenStreetMap</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
+          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
@@ -603,16 +603,6 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   async function sendWithPdf(kind){
     if(!valid())return;
     var text=leadText(),comp=competitorFile();
-    if(kind==="whatsapp"||kind==="text"){
-      var stepKey="sa-"+kind+"-step-"+cacheKey(kind);
-      if(!sessionStorage.getItem(stepKey)){
-        sessionStorage.setItem(stepKey,"1");
-        msg.textContent="Step 1: send the default message in "+(kind==="whatsapp"?"WhatsApp":"Text")+", then come back and tap the same button again — Step 2 attaches your PDF. Both will be in the same chat.";
-        location.href=kind==="whatsapp"?"https://wa.me/"+PHONE+"?text="+encodeURIComponent(text):"sms:+"+PHONE+"?&body="+encodeURIComponent(text);
-        return;
-      }
-      sessionStorage.removeItem(stepKey);
-    }
     var contact=kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email";
     var file=(pdfCache.key===cacheKey("WhatsApp")&&pdfCache.file)?pdfCache.file:null;
     if(!file){
@@ -653,7 +643,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
 
   /* ---- address autocomplete: Google Places if key set, else Photon (smooth, free) ---- */
   var GOOGLE_PLACES_API_KEY=""; // Harsh: paste Google Places API key here to switch to Google Maps autocomplete
-  (function(){
+  (function(){return;
     var input=document.getElementById("fAddress"),list=document.getElementById("addrList");
     if(GOOGLE_PLACES_API_KEY){
       var gs=document.createElement("script");
