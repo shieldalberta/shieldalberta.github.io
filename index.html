@@ -395,7 +395,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
               <option>10:00-11:00 PM</option>
               <option>11:00 PM-12:00 AM</option>
             </select></div>
-          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions © OpenStreetMap contributors</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
+          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions powered by Photon / OpenStreetMap — Google Places ready when API key added</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
@@ -589,7 +589,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       if(pdfCache.key===key&&(pdfCache.file||pdfCache.promise))return;
       pdfCache={key:key,file:null,promise:null};
       pdfCache.promise=buildQuoteFile("WhatsApp").then(function(f){if(pdfCache.key===key)pdfCache.file=f;return f;}).catch(function(){return null;});
-    },700);
+    },250);
   }
   function competitorFile(){
     var qf=document.getElementById("fQuoteFile");
@@ -603,39 +603,57 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   async function sendWithPdf(kind){
     if(!valid())return;
     var text=leadText(),comp=competitorFile();
-    var key=cacheKey(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email");
+    var contact=kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email";
     var file=(pdfCache.key===cacheKey("WhatsApp")&&pdfCache.file)?pdfCache.file:null;
     if(!file){
-      msg.textContent="Preparing your filled quote PDF…";
-      try{file=await buildQuoteFile(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email");}
-      catch(err){msg.textContent="PDF could not be prepared — please call 647-832-8477.";return;}
+      // Do NOT await then share: mobile browsers drop user-activation and share fails silently.
+      msg.textContent="Preparing your filled quote PDF — tap the same button again in a second and the share sheet will open with the PDF attached.";
+      schedulePdfCache();
+      try{await buildQuoteFile(contact).then(function(f){pdfCache={key:cacheKey("WhatsApp"),file:f,promise:null};});}catch(e){}
+      msg.textContent="PDF ready — tap "+(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email")+" again to send it with the PDF attached.";
+      return;
     }
     var files=comp?[file,comp]:[file];
-    // Web Share is the ONLY way to attach files to WhatsApp from a browser; wa.me cannot attach.
     if(navigator.share&&navigator.canShare){
-      var payloads=[{files:files,title:"ShieldAlberta quote request",text:text},{files:files,title:"ShieldAlberta quote request"}];
-      if(comp)payloads.push({files:[file],title:"ShieldAlberta quote request",text:text});
+      // Files-only FIRST: WhatsApp/Android often drops files when text+title are included.
+      var payloads=[{files:files},{files:[file]}];
       for(var i=0;i<payloads.length;i++){
-        if(!navigator.canShare(payloads[i]))continue;
-        msg.textContent=payloads[i].files.length<files.length?"Choose WhatsApp — quote PDF attached. Please also attach your written quote in WhatsApp.":"Choose WhatsApp, Messages or email — PDF"+(comp?" and your written quote are":" is")+" attached. For email send to info@shieldalberta.com.";
-        try{await navigator.share(payloads[i]);return;}
-        catch(err){if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}}
+        var can=false;try{can=navigator.canShare(payloads[i]);}catch(e){}
+        if(!can)continue;
+        msg.textContent="Share sheet opening — choose WhatsApp. PDF"+(payloads[i].files.length>1?" and your written quote are":" is")+" attached. Then paste/send the message in WhatsApp if asked.";
+        try{await navigator.share(payloads[i]);msg.textContent="Shared. If WhatsApp opened without the message text, send: "+text.split("\n")[0]+" — your details are in the attached PDF.";return;}
+        catch(err){
+          if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}
+          msg.textContent="Share failed ("+(err&&err.name||"unknown")+"). Trying download instead…";
+        }
       }
+      msg.textContent="This browser/app cannot share files (common in Facebook/Instagram/Gmail in-app browsers). Open shieldalberta.com in Chrome/Safari for one-tap WhatsApp attach — or use the downloaded PDF below.";
+    }else{
+      msg.textContent="This browser/app cannot share files to WhatsApp (common in in-app browsers). Open in Chrome/Safari for one-tap attach — PDF downloaded below to attach manually.";
     }
     files.forEach(function(f){var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();});
-    msg.textContent="This browser cannot attach files to WhatsApp directly. PDF"+(comp?" and written quote":"")+" downloaded — opening WhatsApp, please attach the downloaded file(s) there.";
     setTimeout(function(){
-      if(kind==="whatsapp")location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
+      if(kind==="whatsapp")location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text+"\n\n(Please attach the downloaded ShieldAlberta_Quote_Request.pdf)");
       else if(kind==="text")location.href="sms:+"+PHONE+"?&body="+encodeURIComponent(text);
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
-    },900);
+    },1200);
   }
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
   document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("email");});
 
-  /* ---- address autocomplete: preserve typed unit/house, postal only when exact ---- */
+  /* ---- address autocomplete: Google Places if key set, else Photon (smooth, free) ---- */
+  var GOOGLE_PLACES_API_KEY=""; // Harsh: paste Google Places API key here to switch to Google Maps autocomplete
   (function(){
     var input=document.getElementById("fAddress"),list=document.getElementById("addrList");
+    if(GOOGLE_PLACES_API_KEY){
+      var gs=document.createElement("script");
+      gs.src="https://maps.googleapis.com/maps/api/js?key="+encodeURIComponent(GOOGLE_PLACES_API_KEY)+"&libraries=places&callback=__saPlaces";
+      window.__saPlaces=function(){
+        var ac=new google.maps.places.Autocomplete(input,{componentRestrictions:{country:"ca"},fields:["formatted_address","address_components"],types:["address"]});
+        ac.addListener("place_changed",function(){var pl=ac.getPlace();if(pl&&pl.formatted_address){input.value=pl.formatted_address;input.dispatchEvent(new Event("input",{bubbles:true}));}});
+      };
+      document.head.appendChild(gs);return;
+    }
     var timer=null,ctrl=null,items=[],active=-1,typedAtSearch="";
     function parseTyped(q){
       var unit="",rest=q.trim(),m;
@@ -645,32 +663,32 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       if(hm)house=hm[1];
       return {unit:unit,house:house,rest:rest};
     }
-    function format(item,typed){
-      var a=item.address||{},t=parseTyped(typed||"");
-      var road=a.road||a.pedestrian||a.footway||"";
-      var city=a.city||a.town||a.village||a.municipality||a.county||"";
-      var exactHouse=a.house_number&&t.house&&String(a.house_number).toLowerCase()===t.house.toLowerCase();
-      var house=t.house||a.house_number||"";
-      var street=(house?house+" ":"")+road;
+    function format(f,typed){
+      var p=f.properties||{},t=parseTyped(typed||"");
+      var road=p.street||p.name||"";
+      var city=p.city||p.town||p.village||p.county||"";
+      var exact=p.housenumber&&t.house&&String(p.housenumber).toLowerCase()===t.house.toLowerCase();
+      var house=t.house||p.housenumber||"";
+      var street=(house&&road&&road.toLowerCase().indexOf(house.toLowerCase())!==0?house+" ":"")+road;
       if(t.unit)street="Unit "+t.unit+", "+street;
-      var parts=[street.trim(),city,a.state||"Alberta"];
-      if(exactHouse&&a.postcode)parts.push(a.postcode);
+      var parts=[street.trim(),city,p.state||"Alberta"];
+      if(exact&&p.postcode)parts.push(p.postcode);
       return parts.filter(Boolean).join(", ");
     }
     function close(){list.hidden=true;list.innerHTML="";items=[];active=-1;input.setAttribute("aria-expanded","false");}
-    function choose(item){
-      input.value=format(item,typedAtSearch);
-      var a=item.address||{},city=a.city||a.town||a.village||a.municipality||"";
+    function choose(f){
+      input.value=format(f,typedAtSearch);
+      var p=f.properties||{},city=p.city||p.town||p.village||"";
       var sel=document.getElementById("fCity");
       for(var i=0;i<sel.options.length;i++){if(sel.options[i].value.toLowerCase()===city.toLowerCase()){sel.value=sel.options[i].value;break;}}
       close();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));input.focus();
     }
     function render(){
       list.innerHTML="";active=-1;var seen={};
-      items=items.filter(function(item){var f=format(item,typedAtSearch);if(seen[f])return false;seen[f]=1;item._fmt=f;return true;});
-      items.forEach(function(item){
-        var li=document.createElement("li");li.setAttribute("role","option");li.textContent=item._fmt;
-        li.addEventListener("mousedown",function(e){e.preventDefault();choose(item);});
+      items=items.filter(function(f){var p=f.properties||{};if(p.country&&p.country!=="Canada")return false;var fmt=format(f,typedAtSearch);if(seen[fmt]||fmt.length<5)return false;seen[fmt]=1;f._fmt=fmt;return true;}).slice(0,6);
+      items.forEach(function(f){
+        var li=document.createElement("li");li.setAttribute("role","option");li.textContent=f._fmt;
+        li.addEventListener("mousedown",function(e){e.preventDefault();choose(f);});
         list.appendChild(li);
       });
       list.hidden=!items.length;input.setAttribute("aria-expanded",items.length?"true":"false");
@@ -681,13 +699,13 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       timer=setTimeout(async function(){
         if(ctrl)ctrl.abort();ctrl=new AbortController();
         try{
-          var t=parseTyped(q),search=t.rest;
-          var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=ca&viewbox="+encodeURIComponent("-115.6,54.6,-112.4,50.4")+"&bounded=0&q="+encodeURIComponent(search+", Alberta, Canada");
-          var res=await fetch(url,{signal:ctrl.signal,headers:{"Accept":"application/json"}});
+          var t=parseTyped(q);
+          var url="https://photon.komoot.io/api/?limit=8&lang=en&lat=51.05&lon=-114.07&q="+encodeURIComponent(t.rest+", Alberta, Canada");
+          var res=await fetch(url,{signal:ctrl.signal});
           if(!res.ok)throw new Error("addr");
-          items=await res.json();render();
+          var data=await res.json();items=data.features||[];render();
         }catch(err){if(err.name!=="AbortError")close();}
-      },350);
+      },200);
     });
     input.addEventListener("keydown",function(e){
       if(list.hidden||!items.length)return;
