@@ -242,15 +242,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     <p class="sub">Drag the sliders to match your place and watch your recommended system take shape. It's a starting point, not a quote — the free site check confirms exactly what you need.</p>
     <div class="planner">
       <div>
-        <h3>1 · What kind of business?</h3>
-        <div class="seg" id="planType" role="group" aria-label="Business type">
-          <button type="button" data-type="Store" aria-pressed="true">Store</button>
-          <button type="button" data-type="Restaurant" aria-pressed="false">Restaurant</button>
-          <button type="button" data-type="Office" aria-pressed="false">Office</button>
-          <button type="button" data-type="Warehouse" aria-pressed="false">Warehouse</button>
-          <button type="button" data-type="Pharmacy / clinic" aria-pressed="false">Pharmacy / clinic</button>
-        </div>
-        <h3>2 · Drag to match your place</h3>
+        <h3>1 · Drag to match your place</h3>
         <div class="slider"><label for="rDoors">Doors <output id="oDoors" for="rDoors">3</output></label>
           <input type="range" id="rDoors" min="1" max="15" step="1" value="3"></div>
         <div class="slider"><label for="rWindows">Glass windows <output id="oWindows" for="rWindows">4</output></label>
@@ -263,7 +255,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
           <input type="range" id="rPeople" min="1" max="20" step="1" value="4"></div>
         <div class="slider"><label for="rLocations">How many locations? <output id="oLocations" for="rLocations">1</output></label>
           <input type="range" id="rLocations" min="1" max="5" step="1" value="1"></div>
-        <h3>3 · Anything else?</h3>
+        <h3>2 · Anything else?</h3>
         <div class="seg" id="planExtras" role="group" aria-label="Optional extras">
           <button type="button" data-extra="app" aria-pressed="true">Phone app control</button>
           <button type="button" data-extra="monitoring" aria-pressed="true">24/7 live monitoring</button>
@@ -285,7 +277,6 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         </ul>
         <div class="plan-actions">
           <button type="button" class="btn btn-amber" id="planUse">Use this setup</button>
-          <a class="btn btn-textsetup mobile-only" id="planTextBtn" href="sms:+16478328477">💬 Text this setup</a>
         </div>
       </div>
     </div>
@@ -348,7 +339,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         <div class="fgrid">
           <div class="field"><label for="fName">Your name *</label><input id="fName" name="name" autocomplete="name" required></div>
           <div class="field"><label for="fPhone">Mobile number *</label><input id="fPhone" name="phone" type="tel" autocomplete="tel" required></div>
-          <div class="field"><label for="fBiz">Business name</label><input id="fBiz" name="business" autocomplete="organization"></div>
+          <div class="field"><label for="fBiz">Business name *</label><input id="fBiz" name="business" autocomplete="organization" required></div>
           <div class="field"><label for="fType">Business type</label>
             <select id="fType" name="type">
               <option>Retail / convenience store</option><option>Restaurant / café</option>
@@ -364,9 +355,18 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
               <option>As soon as possible</option><option>Within 2 weeks</option>
               <option>In 1–2 months</option><option>Opening / moving soon</option><option>Just planning / comparing quotes</option>
             </select></div>
-          <div class="field full"><label for="fAddress">Business address</label><input id="fAddress" name="address" autocomplete="street-address" placeholder="Street address"></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
+          <div class="field"><label for="fPrefTime">Preferred time to contact</label>
+            <select id="fPrefTime" name="preferred_time">
+              <option>Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option>
+            </select></div>
+          <div class="field"><label for="fPrefWay">Preferred way to contact</label>
+            <select id="fPrefWay" name="preferred_way">
+              <option>Phone call</option><option>Text</option><option>WhatsApp</option><option>Email</option>
+            </select></div>
+          <div class="field full"><label for="fAddress">Business address *</label><input id="fAddress" name="address" autocomplete="street-address" placeholder="Street address" required></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false">Beat my written quote</button>
+        <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
         <div class="form-actions quote-actions">
           <a class="btn btn-amber mobile-only" id="textLead" href="sms:+16478328477">💬 Text this quote</a>
           <a class="btn btn-whatsapp" id="whatsappLead" href="https://wa.me/16478328477">🟢 WhatsApp this quote</a>
@@ -416,9 +416,8 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   }
 
   /* ---- system planner ---- */
-  var planType="Store";
+  var planType="business";
   var extras={app:true,monitoring:true};
-  var typeToForm={Store:"Retail / convenience store",Restaurant:"Restaurant / café",Office:"Office",Warehouse:"Warehouse / unit","Pharmacy / clinic":"Pharmacy / clinic"};
   var sliders={doors:"rDoors",windows:"rWindows",rooms:"rRooms",cameras:"rCameras",people:"rPeople",locations:"rLocations"};
   var outputs={doors:"oDoors",windows:"oWindows",rooms:"oRooms",cameras:"oCameras",people:"oPeople",locations:"oLocations"};
 
@@ -431,7 +430,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     return {v:v,motion:motion,glass:glass,perLocation:perLocation,total:perLocation*v.locations};
   }
   function planSummary(r){
-    return "Hi ShieldAlberta, I'd like a free site check. From the website planner: "+planType+", "+r.v.locations+" location(s). Per location: "+
+    return "Hi ShieldAlberta, I'd like a free site check. From the website planner: "+document.getElementById("fType").value+", "+r.v.locations+" location(s). Per location: "+
       r.v.doors+" door(s), "+r.v.windows+" glass window(s), "+r.v.rooms+" room(s) to protect, "+r.v.cameras+" camera(s), "+r.v.people+" user code(s). "+
       "Suggested: "+r.total+" devices in total (per location: 1 alarm panel & keypad, "+r.v.doors+" door contacts, "+r.motion+" motion, "+r.glass+" glass-break, "+r.v.cameras+" cameras). "+
       "Phone app control: "+(extras.app?"yes":"no")+". 24/7 live monitoring: "+(extras.monitoring?"yes":"no")+".";
@@ -451,20 +450,11 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     document.getElementById("planMonitoring").textContent=extras.monitoring?"Yes":"No";
     document.getElementById("planLevel").textContent=
       (r.perLocation>=20||v.cameras>=8)?"Advanced protection":(r.perLocation>=11?"Complete protection":"Essential protection");
-    document.getElementById("planHeadline").textContent="Your "+planType.toLowerCase()+" system";
+    document.getElementById("planHeadline").textContent="Your recommended system";
     return r;
   }
   Object.keys(sliders).forEach(function(k){
     document.getElementById(sliders[k]).addEventListener("input",updatePlan);
-  });
-  document.querySelectorAll("#planType button").forEach(function(btn){
-    btn.addEventListener("click",function(){
-      planType=btn.getAttribute("data-type");
-      document.querySelectorAll("#planType button").forEach(function(b){
-        b.setAttribute("aria-pressed",b===btn?"true":"false");
-      });
-      updatePlan();
-    });
   });
   document.querySelectorAll("#planExtras button").forEach(function(btn){
     btn.addEventListener("click",function(){
@@ -474,22 +464,14 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       updatePlan();
     });
   });
-  function refreshPlanLinks(){
-    var body=encodeURIComponent(planSummary(updatePlan()));
-    document.getElementById("planTextBtn").href="sms:+"+PHONE+"?&body="+body;
-  }
-  document.getElementById("planTextBtn").addEventListener("click",refreshPlanLinks);
   document.getElementById("planUse").addEventListener("click",function(){
     var r=updatePlan();
-    if(typeToForm[planType])document.getElementById("fType").value=typeToForm[planType];
     document.getElementById("fMsg").value=planSummary(r);
     document.getElementById("formMsg").textContent="Your planner setup is filled in below — add your name and number, then send it over.";
     document.getElementById("quote").scrollIntoView({behavior:"smooth"});
     setTimeout(function(){document.getElementById("fName").focus({preventScroll:true});},600);
   });
-  updatePlan(); refreshPlanLinks();
-  document.querySelector(".planner").addEventListener("input",refreshPlanLinks);
-  document.querySelector(".planner").addEventListener("click",function(){setTimeout(refreshPlanLinks,0);});
+  updatePlan();
 
   /* ---- lead form: Text / WhatsApp ---- */
   var form=document.getElementById("leadForm");
@@ -499,14 +481,19 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   quoteToggle.addEventListener("click",function(){
     hasQuote=!hasQuote;
     quoteToggle.setAttribute("aria-pressed",hasQuote?"true":"false");
+    document.getElementById("quoteAttachWrap").hidden=!hasQuote;
+    if(hasQuote)document.getElementById("fQuoteFile").focus();
   });
   function leadText(){
     var v=function(id){return document.getElementById(id).value.trim();};
-    var lines=["Hi ShieldAlberta, I'd like a free site check.","",
+    var lines=["Hello Shield Alberta Team,","","I'd like a free security system assessment and quote for my business.","","I've included my business details and selected system requirements.","Please review and get back to me.","","Thank you!","",
       "Name: "+v("fName"),"Mobile: "+v("fPhone")];
     if(v("fBiz"))lines.push("Business: "+v("fBiz"));
     lines.push("Business type: "+v("fType"),"City: "+v("fCity"),"Timing: "+v("fWhen"),"Address: "+(v("fAddress")||"Not provided"),
+      "Preferred time to contact: "+v("fPrefTime"),"Preferred way to contact: "+v("fPrefWay"),
       "Existing written quote to beat: "+(hasQuote?"yes":"no"));
+    var qf=document.getElementById("fQuoteFile");
+    if(hasQuote&&qf.files&&qf.files[0])lines.push("Written quote attached: "+qf.files[0].name);
     if(v("fMsg"))lines.push("Details: "+v("fMsg"));
     return lines.join("\n");
   }
@@ -521,6 +508,10 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       msg.textContent="Please add a valid mobile number so we can call you back.";
       phone.focus();return false;
     }
+    var biz=document.getElementById("fBiz");
+    if(!biz.value.trim()){msg.textContent="Please add your business name.";biz.focus();return false;}
+    var addr=document.getElementById("fAddress");
+    if(!addr.value.trim()){msg.textContent="Please add your business address.";addr.focus();return false;}
     msg.textContent="";
     return true;
   }
@@ -544,10 +535,10 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     var r=planCalc();
     var typeMap={"Retail / convenience store":"Retail","Restaurant / café":"Restaurant","Office":"Office","Pharmacy / clinic":"Pharmacy","Salon / gym / services":"Salon","Warehouse / unit":"Warehouse","Other business":"Other_business"};
     return {name:v("fName"),mobile:v("fPhone"),email:"",business:v("fBiz"),address:v("fAddress"),
-      type:typeMap[v("fType")]||"Other_business",typeother:"",extra:"",time:"Anytime",notes:v("fMsg"),
+      type:typeMap[v("fType")]||"Other_business",typeother:"",extra:"Preferred way: "+v("fPrefWay"),time:v("fPrefTime"),notes:v("fMsg"),
       doors:r.v.doors,windows:r.v.windows,rooms:r.v.rooms,cameras:r.v.cameras,people:r.v.people,
       locations:String(r.v.locations),app:extras.app,monitor:extras.monitoring,accept:false,
-      sitecheck:true,beat:hasQuote,attached:false,contact:contact,city:v("fCity"),
+      sitecheck:true,beat:hasQuote,attached:!!(hasQuote&&document.getElementById("fQuoteFile").files[0]),contact:contact,city:v("fCity"),
       when:v("fWhen").replace("–","-"),website:"",
       s_panel:1,s_door:r.v.doors,s_motion:r.motion,s_glass:r.glass,s_cam:r.v.cameras,
       s_codes:r.v.people,s_app:extras.app?"Yes":"No",s_mon:extras.monitoring?"Yes":"No",s_total:r.total};
@@ -579,16 +570,18 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     try{file=await buildQuoteFile(kind==="whatsapp"?"WhatsApp":"Email");}
     catch(err){msg.textContent="PDF could not be prepared — please call 647-832-8477.";return;}
     var text=leadText()+"\n\nMy filled quote PDF is attached.";
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
+    var files=[file];var qf=document.getElementById("fQuoteFile");
+    if(hasQuote&&qf.files&&qf.files[0])files.push(qf.files[0]);
+    if(navigator.canShare&&navigator.canShare({files:files})){
       msg.textContent="Choose WhatsApp or your email app — the filled PDF is attached. For email, send to info@shieldalberta.com.";
       try{
-        await navigator.share({files:[file],title:"ShieldAlberta quote request",text:text});
+        await navigator.share({files:files,title:"ShieldAlberta quote request",text:text});
         return;
       }catch(err){if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}}
     }
     var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;
     document.body.appendChild(a);a.click();a.remove();
-    msg.textContent="Quote PDF downloaded — please attach it in the app that opens.";
+    msg.textContent=files.length>1?"Quote PDF downloaded — please attach it and your written quote in the app that opens.":"Quote PDF downloaded — please attach it in the app that opens.";
     setTimeout(function(){
       if(kind==="whatsapp")location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
