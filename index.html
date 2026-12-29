@@ -401,9 +401,11 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
         <div class="form-actions quote-actions">
           <button type="button" class="btn btn-amber mobile-only" id="textLead">💬 Text this quote</button>
-          <button type="button" class="btn btn-whatsapp" id="whatsappLead">🟢 WhatsApp this quote</button>
+          <button type="button" class="btn btn-whatsapp mobile-only" id="whatsappLead">🟢 WhatsApp this quote</button>
           <button type="button" class="btn btn-email" id="emailLead">✉️ Email this quote</button>
           <a class="btn btn-call" id="callLead" href="tel:+16478328477">📞 Call 647-832-8477</a>
+          <button type="button" class="btn btn-email" id="gmailLead" hidden>Open Gmail</button>
+          <button type="button" class="btn btn-email" id="outlookLead" hidden>Open Outlook</button>
         </div>
         <p id="formMsg" role="status" aria-live="polite"></p>
       </form>
@@ -640,7 +642,10 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   }
   fetch("quote-cover.png").then(function(r){return r.blob();}).then(function(b){window.__saCover=new File([b],"ShieldAlberta_Message.png",{type:"image/png"});}).catch(function(){});
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
-  document.getElementById("emailLead").addEventListener("click",async function(e){e.preventDefault();if(!valid())return;msg.textContent="Sending email with PDF attached…";try{var file=await buildQuoteFile("Email");var b64=function(f){return f.arrayBuffer().then(function(buf){var s="",u=new Uint8Array(buf);for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s);});};var payload={message:DEFAULT_MESSAGE,business:document.getElementById("fBiz").value.trim(),filename:file.name,pdfBase64:await b64(file)};var comp=competitorFile();if(comp){payload.quoteName=comp.name;payload.quoteType=comp.type;payload.quoteBase64=await b64(comp);}var r=await fetch("https://script.google.com/macros/s/AKfycbwd-g091lmQI0ABVRN-bnzozA7ynJ6f6sfNmSJPVbL1S7TwT6-iZjES67hAXwu_BTTj/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});var out=await r.json();if(!out.ok)throw new Error(out.error||"send");msg.textContent="Email sent with your PDF attached. Thank you — we'll get back to you.";}catch(err){msg.textContent="Email could not send. Please tap WhatsApp or call us.";}});
+  document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();if(!valid())return;document.getElementById("gmailLead").hidden=false;document.getElementById("outlookLead").hidden=false;msg.textContent="Choose Gmail or Outlook. Your PDF will download — attach it in the email that opens.";});
+  async function openEmailChoice(kind){if(!valid())return;var file=await buildQuoteFile("Email");var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();var comp=competitorFile();if(comp){var b=document.createElement("a");b.href=URL.createObjectURL(comp);b.download=comp.name;document.body.appendChild(b);b.click();b.remove();}var subject=encodeURIComponent("ShieldAlberta quote request");var body=encodeURIComponent(DEFAULT_MESSAGE);var url=kind==="gmail"?"https://mail.google.com/mail/?view=cm&fs=1&to=info@shieldalberta.com&su="+subject+"&body="+body:"https://outlook.live.com/mail/0/deeplink/compose?to=info@shieldalberta.com&subject="+subject+"&body="+body;window.open(url,"_blank");msg.textContent="Email opened with message ready. Attach the downloaded ShieldAlberta_Quote_Request.pdf, then send.";}
+  document.getElementById("gmailLead").addEventListener("click",function(){openEmailChoice("gmail");});
+  document.getElementById("outlookLead").addEventListener("click",function(){openEmailChoice("outlook");});
 
   /* ---- address autocomplete: Google Places if key set, else Photon (smooth, free) ---- */
   var GOOGLE_PLACES_API_KEY=""; // Harsh: paste Google Places API key here to switch to Google Maps autocomplete
