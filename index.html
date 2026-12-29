@@ -142,6 +142,13 @@ h2{font-size:clamp(34px,4.5vw,48px);text-transform:uppercase;font-weight:700}
 .field label{font-weight:600;font-size:15px}
 .field input,.field select,.field textarea{background:#162636;border:1px solid var(--panel-line);border-radius:9px;color:#fff;padding:11px 13px;width:100%;min-height:48px}
 .field textarea{min-height:88px;resize:vertical}
+.addr-wrap{position:relative}
+.addr-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:50;margin:0;padding:4px;list-style:none;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.35);max-height:260px;overflow:auto}
+.addr-list[hidden]{display:none}
+.addr-list li{padding:10px 12px;border-radius:7px;cursor:pointer;font-size:15px;line-height:1.35}
+.addr-list li:hover,.addr-list li.active{background:#162636;color:#fff}
+.addr-attr{font-size:12px;color:var(--muted);margin-top:2px}
+
 .quote-toggle{margin-top:16px;background:#162636;border:2px solid var(--panel-line);color:var(--hero-muted);border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;min-height:46px}
 .quote-toggle[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1a1200}
 .form-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
@@ -364,7 +371,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
             <select id="fPrefWay" name="preferred_way">
               <option>Phone call</option><option>Text</option><option>WhatsApp</option><option>Email</option>
             </select></div>
-          <div class="field full"><label for="fAddress">Business address *</label><input id="fAddress" name="address" autocomplete="street-address" placeholder="Street address" required></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
+          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions © OpenStreetMap contributors</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
@@ -485,19 +492,8 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     document.getElementById("quoteAttachWrap").hidden=!hasQuote;
     if(hasQuote)document.getElementById("fQuoteFile").focus();
   });
-  function leadText(){
-    var v=function(id){return document.getElementById(id).value.trim();};
-    var lines=["Hello Shield Alberta Team,","","I'd like a free security system assessment and quote for my business.","","I've included my business details and selected system requirements.","Please review and get back to me.","","Thank you!","",
-      "Name: "+v("fName"),"Mobile: "+v("fPhone")];
-    if(v("fBiz"))lines.push("Business: "+v("fBiz"));
-    lines.push("Business type: "+v("fType"),"City: "+v("fCity"),"Timing: "+v("fWhen"),"Address: "+(v("fAddress")||"Not provided"),
-      "Preferred time to contact: "+v("fPrefTime"),"Preferred way to contact: "+v("fPrefWay"),
-      "Existing written quote to beat: "+(hasQuote?"yes":"no"));
-    var qf=document.getElementById("fQuoteFile");
-    if(hasQuote&&qf.files&&qf.files[0])lines.push("Written quote attached: "+qf.files[0].name);
-    if(v("fMsg"))lines.push("Details: "+v("fMsg"));
-    return lines.join("\n");
-  }
+  var DEFAULT_MESSAGE="Hello Shield Alberta Team,\n\nI'd like a free security system assessment and quote for my business.\n\nI've included my business details and selected system requirements.\nPlease review and get back to me.\n\nThank you!";
+  function leadText(){return DEFAULT_MESSAGE;}
   function valid(){
     var name=document.getElementById("fName");
     var phone=document.getElementById("fPhone");
@@ -527,10 +523,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   quoteToggle.addEventListener("click",function(){setTimeout(refreshLeadLinks,0);});
   refreshLeadLinks();
   form.addEventListener("submit",function(e){e.preventDefault();});
-  document.getElementById("textLead").addEventListener("click",function(e){
-    refreshLeadLinks(); if(!valid()){e.preventDefault();return;}
-    msg.textContent="Opening your messaging app — press send there.";
-  });
+  document.getElementById("textLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("text");});
   function quoteData(contact){
     var v=function(id){return document.getElementById(id).value.trim();};
     var r=planCalc();
@@ -568,13 +561,13 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     if(!valid())return;
     msg.textContent="Preparing your filled quote PDF…";
     var file;
-    try{file=await buildQuoteFile(kind==="whatsapp"?"WhatsApp":"Email");}
+    try{file=await buildQuoteFile(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email");}
     catch(err){msg.textContent="PDF could not be prepared — please call 647-832-8477.";return;}
-    var text=leadText()+"\n\nMy filled quote PDF is attached.";
+    var text=leadText();
     var files=[file];var qf=document.getElementById("fQuoteFile");
     if(hasQuote&&qf.files&&qf.files[0])files.push(qf.files[0]);
     if(navigator.canShare&&navigator.canShare({files:files})){
-      msg.textContent="Choose WhatsApp or your email app — the filled PDF is attached. For email, send to info@shieldalberta.com.";
+      msg.textContent="Choose WhatsApp, Messages or your email app — the filled PDF is attached. For email, send to info@shieldalberta.com.";
       try{
         await navigator.share({files:files,title:"ShieldAlberta quote request",text:text});
         return;
@@ -585,11 +578,57 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     msg.textContent=files.length>1?"Quote PDF downloaded — please attach it and your written quote in the app that opens.":"Quote PDF downloaded — please attach it in the app that opens.";
     setTimeout(function(){
       if(kind==="whatsapp")location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
+      else if(kind==="text")location.href="sms:+"+PHONE+"?&body="+encodeURIComponent(text);
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
     },600);
   }
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
   document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("email");});
+
+  /* ---- address autocomplete (OpenStreetMap/Nominatim, Canada/Alberta bias, no API key) ---- */
+  (function(){
+    var input=document.getElementById("fAddress"),list=document.getElementById("addrList");
+    var timer=null,ctrl=null,items=[],active=-1;
+    function close(){list.hidden=true;list.innerHTML="";items=[];active=-1;input.setAttribute("aria-expanded","false");}
+    function choose(item){
+      input.value=item.display_name.replace(/, Canada$/,"");
+      var a=item.address||{},city=a.city||a.town||a.village||a.municipality||"";
+      var sel=document.getElementById("fCity");
+      for(var i=0;i<sel.options.length;i++){if(sel.options[i].value.toLowerCase()===city.toLowerCase()){sel.value=sel.options[i].value;break;}}
+      close();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));input.focus();
+    }
+    function render(){
+      list.innerHTML="";active=-1;
+      items.forEach(function(item,i){
+        var li=document.createElement("li");li.setAttribute("role","option");li.textContent=item.display_name;
+        li.addEventListener("mousedown",function(e){e.preventDefault();choose(item);});
+        list.appendChild(li);
+      });
+      list.hidden=!items.length;input.setAttribute("aria-expanded",items.length?"true":"false");
+    }
+    input.addEventListener("input",function(){
+      var q=input.value.trim();clearTimeout(timer);
+      if(q.length<3){close();return;}
+      timer=setTimeout(async function(){
+        if(ctrl)ctrl.abort();ctrl=new AbortController();
+        try{
+          var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=ca&viewbox="+encodeURIComponent("-115.6,54.6,-112.4,50.4")+"&bounded=0&q="+encodeURIComponent(q+", Alberta, Canada");
+          var res=await fetch(url,{signal:ctrl.signal,headers:{"Accept":"application/json"}});
+          if(!res.ok)throw new Error("addr");
+          items=await res.json();render();
+        }catch(err){if(err.name!=="AbortError")close();}
+      },350);
+    });
+    input.addEventListener("keydown",function(e){
+      if(list.hidden||!items.length)return;
+      if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+        e.preventDefault();active=(active+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+        Array.prototype.forEach.call(list.children,function(li,i){li.classList.toggle("active",i===active);});
+      }else if(e.key==="Enter"&&active>=0){e.preventDefault();choose(items[active]);}
+      else if(e.key==="Escape")close();
+    });
+    input.addEventListener("blur",function(){setTimeout(close,150);});
+  })();
   document.getElementById("callLead").addEventListener("click",function(){
     msg.textContent="Calling 647-832-8477 — if nothing happens, dial that number.";
   });
