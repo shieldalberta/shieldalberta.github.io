@@ -735,7 +735,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
           var base="https://photon.komoot.io/api/?lang=en&lat=51.05&lon=-114.07&bbox=-120.5,48.9,-109.9,60.1";
           var geoUrl="https://api.geoapify.com/v1/geocode/autocomplete?text="+encodeURIComponent(q+", Alberta, Canada")+"&filter=countrycode:ca&bias=proximity:-114.07,51.05&format=json&limit=8&apiKey=78029f2b63cd45d2a6bcac4e5e9a6232";
           var datas=[];
-          try{var gr=await fetch(geoUrl,{signal:ctrl.signal});if(gr.ok){var gd=await gr.json();datas=[{features:(gd.results||[]).map(function(r){return {properties:{housenumber:r.housenumber||"",street:r.street||"",name:r.name||"",city:r.city||r.county||"",state:r.state||"Alberta",postcode:r.postcode||"",country:r.country||"Canada",type:r.result_type||""}};})}];}}catch(e){if(e.name==="AbortError")throw e;}
+          try{var gr=await fetch(geoUrl,{signal:ctrl.signal});if(gr.ok){var gd=await gr.json();datas=[{features:(gd.results||[]).map(function(r){return {properties:{housenumber:r.housenumber||"",street:(r.street||"").split(";")[0],name:r.name||"",city:r.city||r.county||"",state:r.state||"Alberta",postcode:"",country:r.country||"Canada",type:r.result_type||""}};})}];}}catch(e){if(e.name==="AbortError")throw e;}
           if(!datas.length||!datas[0].features.length){
             var urls=[base+"&limit=15&q="+encodeURIComponent(t.rest)];
             if(t.words.length)urls.push(base+"&limit=8&layer=street&q="+encodeURIComponent(t.words.join(" ")));
