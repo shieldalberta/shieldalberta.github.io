@@ -661,18 +661,49 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       else if(m=rest.match(/^([A-Za-z0-9]+)\s*-\s*(\d+\s+.+)$/)){unit=m[1];rest=m[2];}
       var house="",hm=rest.match(/^(\d+[A-Za-z]?)(?:\s|,|$)/);
       if(hm)house=hm[1];
-      return {unit:unit,house:house,rest:rest};
+      var streetText=rest.replace(/^\d+[A-Za-z]?\s*/,"").split(",")[0];
+      var stop={alberta:1,canada:1,calgary:1,chestermere:1,edmonton:1,ab:1};
+      var words=streetText.toLowerCase().match(/[a-z][a-z'-]*/g)||[];
+      words=words.filter(function(w){return !stop[w];});
+      return {unit:unit,house:house,rest:rest,words:words};
+    }
+    function titleCase(s){return s.replace(/\b[a-z]/g,function(c){return c.toUpperCase();});}
+    function validRoad(p,t){
+      var city=(p.city||p.town||p.village||"").toLowerCase();
+      var cands=[p.street,(p.type==="street"?p.name:""),p.name];
+      for(var i=0;i<cands.length;i++){
+        var r=(cands[i]||"").trim();
+        if(!/[A-Za-z]/.test(r)||r.toLowerCase()===city)continue;
+        if(i===2&&t.words.length&&r.toLowerCase().indexOf(t.words[0])<0)continue;
+        return r;
+      }
+      return "";
+    }
+    function enrichRoads(features,typed){
+      var t=parseTyped(typed||"");
+      if(!t.words.length)return features;
+      var roads=[];
+      features.forEach(function(f){var r=validRoad(f.properties||{},t);if(r&&r.toLowerCase().indexOf(t.words[0])>=0&&roads.indexOf(r)<0)roads.push(r);});
+      roads.sort(function(a,b){return b.split(/\s+/).length-a.split(/\s+/).length;});
+      features.forEach(function(f){
+        var p=f.properties||{},r=validRoad(p,t);
+        if((!r||r.toLowerCase().indexOf(t.words[0])<0)&&roads.length)f._road=roads[0];
+        else if(r)f._road=r;
+      });
+      return features;
     }
     function format(f,typed){
       var p=f.properties||{},t=parseTyped(typed||"");
-      var road=p.street||p.name||"";
+      var road=f._road||validRoad(p,t);
       var city=p.city||p.town||p.village||p.county||"";
+      if(t.words.length&&(!road||road.toLowerCase().indexOf(t.words[0])<0))road=titleCase(t.words.join(" "));
+      else if(t.words.length>1&&road&&t.words.some(function(w){return road.toLowerCase().indexOf(w)<0;}))road=titleCase(t.words.join(" "));
       var exact=p.housenumber&&t.house&&String(p.housenumber).toLowerCase()===t.house.toLowerCase();
       var house=t.house||p.housenumber||"";
       var street=(house&&road&&road.toLowerCase().indexOf(house.toLowerCase())!==0?house+" ":"")+road;
       if(t.unit)street="Unit "+t.unit+", "+street;
       var parts=[street.trim(),city,p.state||"Alberta"];
-      if(exact&&p.postcode)parts.push(p.postcode);
+      if(exact&&p.postcode&&(!t.words.length||road.toLowerCase().indexOf(t.words[0])>=0))parts.push(String(p.postcode).toUpperCase().replace(/^([A-Z]\d[A-Z])\s*(\d[A-Z]\d)$/,"$1 $2"));
       return parts.filter(Boolean).join(", ");
     }
     function close(){list.hidden=true;list.innerHTML="";items=[];active=-1;input.setAttribute("aria-expanded","false");}
@@ -685,7 +716,8 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     }
     function render(){
       list.innerHTML="";active=-1;var seen={};
-      items=items.filter(function(f){var p=f.properties||{};if(p.country&&p.country!=="Canada")return false;var fmt=format(f,typedAtSearch);if(seen[fmt]||fmt.length<5)return false;seen[fmt]=1;f._fmt=fmt;return true;}).slice(0,6);
+      var tw=parseTyped(typedAtSearch).words;
+      items=enrichRoads(items,typedAtSearch).filter(function(f){var p=f.properties||{};if(p.country&&p.country!=="Canada")return false;var fmt=format(f,typedAtSearch);if(seen[fmt]||fmt.length<5||!/[A-Za-z]/.test(fmt.split(",")[0]))return false;if(tw.length&&fmt.toLowerCase().indexOf(tw[0])<0)return false;seen[fmt]=1;f._fmt=fmt;return true;}).slice(0,6);
       items.forEach(function(f){
         var li=document.createElement("li");li.setAttribute("role","option");li.textContent=f._fmt;
         li.addEventListener("mousedown",function(e){e.preventDefault();choose(f);});
@@ -700,10 +732,17 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         if(ctrl)ctrl.abort();ctrl=new AbortController();
         try{
           var t=parseTyped(q);
-          var url="https://photon.komoot.io/api/?limit=8&lang=en&lat=51.05&lon=-114.07&q="+encodeURIComponent(t.rest+", Alberta, Canada");
-          var res=await fetch(url,{signal:ctrl.signal});
-          if(!res.ok)throw new Error("addr");
-          var data=await res.json();items=data.features||[];render();
+          var base="https://photon.komoot.io/api/?lang=en&lat=51.05&lon=-114.07&bbox=-120.5,48.9,-109.9,60.1";
+          var urls=[base+"&limit=15&q="+encodeURIComponent(t.rest)];
+          if(t.words.length)urls.push(base+"&limit=8&layer=street&q="+encodeURIComponent(t.words.join(" ")));
+          var datas=await Promise.all(urls.map(async function(url){
+            var res=await fetch(url,{signal:ctrl.signal});
+            if(!res.ok)throw new Error("addr");
+            return res.json();
+          }));
+          items=[];
+          datas.forEach(function(d){items=items.concat(d.features||[]);});
+          render();
         }catch(err){if(err.name!=="AbortError")close();}
       },200);
     });
