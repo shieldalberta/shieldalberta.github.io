@@ -35,7 +35,7 @@ section{padding:64px 0;scroll-margin-top:72px}
 h2{font-size:clamp(34px,4.5vw,48px);text-transform:uppercase;font-weight:700}
 .sub{color:var(--muted);font-size:18px;margin:10px 0 32px;max-width:42em}
 .eyebrow{color:var(--amber);font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;margin:0 0 12px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px;padding:13px 24px;border-radius:10px;border:2px solid transparent;cursor:pointer;min-height:50px;background:none}
+.btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;font-size:17px;padding:13px 24px;border-radius:10px;border:2px solid transparent;cursor:pointer;min-height:50px;background:none}
 .btn-amber{background:var(--amber);color:#1a1200}
 .btn-amber:hover{background:#ffb52e}
 .btn-whatsapp{background:#1faa55;color:#fff}
@@ -400,9 +400,9 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
         <div class="form-actions quote-actions">
-          <a class="btn btn-amber mobile-only" id="textLead" href="sms:+16478328477">💬 Text this quote</a>
-          <a class="btn btn-whatsapp" id="whatsappLead" href="https://wa.me/16478328477">🟢 WhatsApp this quote</a>
-          <a class="btn btn-email" id="emailLead" href="mailto:info@shieldalberta.com?subject=ShieldAlberta%20quote%20request">✉️ Email this quote</a>
+          <button type="button" class="btn btn-amber mobile-only" id="textLead">💬 Text this quote</button>
+          <button type="button" class="btn btn-whatsapp" id="whatsappLead">🟢 WhatsApp this quote</button>
+          <button type="button" class="btn btn-email" id="emailLead">✉️ Email this quote</button>
           <a class="btn btn-call" id="callLead" href="tel:+16478328477">📞 Call 647-832-8477</a>
         </div>
         <p id="formMsg" role="status" aria-live="polite"></p>
@@ -539,12 +539,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     msg.textContent="";
     return true;
   }
-  function refreshLeadLinks(){
-    var body=encodeURIComponent(leadText());
-    document.getElementById("textLead").href="sms:+"+PHONE+"?&body="+body;
-    document.getElementById("whatsappLead").href="https://wa.me/"+PHONE+"?text="+body;
-    document.getElementById("emailLead").href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+body;
-  }
+  function refreshLeadLinks(){schedulePdfCache();}
   form.addEventListener("input",refreshLeadLinks);
   form.addEventListener("change",refreshLeadLinks);
   quoteToggle.addEventListener("click",function(){setTimeout(refreshLeadLinks,0);});
@@ -584,62 +579,110 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     var bytes=await doc.save();
     return new File([bytes],"ShieldAlberta_Quote_Request.pdf",{type:"application/pdf"});
   }
+  var pdfCache={key:"",file:null,promise:null},pdfTimer=null;
+  function cacheKey(contact){try{return contact+"|"+JSON.stringify(quoteData(contact));}catch(e){return "";}}
+  function schedulePdfCache(){
+    clearTimeout(pdfTimer);
+    pdfTimer=setTimeout(function(){
+      if(!document.getElementById("fName").value.trim()||document.getElementById("fPhone").value.replace(/\D/g,"").length<7||!document.getElementById("fBiz").value.trim()||!document.getElementById("fAddress").value.trim())return;
+      var key=cacheKey("WhatsApp");
+      if(pdfCache.key===key&&(pdfCache.file||pdfCache.promise))return;
+      pdfCache={key:key,file:null,promise:null};
+      pdfCache.promise=buildQuoteFile("WhatsApp").then(function(f){if(pdfCache.key===key)pdfCache.file=f;return f;}).catch(function(){return null;});
+    },700);
+  }
+  function competitorFile(){
+    var qf=document.getElementById("fQuoteFile");
+    if(!hasQuote||!qf.files||!qf.files[0])return null;
+    var f=qf.files[0];
+    if(f.type)return f;
+    var ext=(f.name.split(".").pop()||"").toLowerCase();
+    var mime={pdf:"application/pdf",jpg:"image/jpeg",jpeg:"image/jpeg",png:"image/png",doc:"application/msword",docx:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"}[ext]||"application/octet-stream";
+    return new File([f],f.name,{type:mime,lastModified:f.lastModified});
+  }
   async function sendWithPdf(kind){
     if(!valid())return;
-    msg.textContent="Preparing your filled quote PDF…";
-    var file;
-    try{file=await buildQuoteFile(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email");}
-    catch(err){msg.textContent="PDF could not be prepared — please call 647-832-8477.";return;}
-    var text=leadText();
-    var files=[file];var qf=document.getElementById("fQuoteFile");
-    if(hasQuote&&qf.files&&qf.files[0])files.push(qf.files[0]);
-    if(navigator.canShare&&navigator.canShare({files:files})){
-      msg.textContent="Choose WhatsApp, Messages or your email app — the filled PDF is attached. For email, send to info@shieldalberta.com.";
-      try{
-        await navigator.share({files:files,title:"ShieldAlberta quote request",text:text});
-        return;
-      }catch(err){if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}}
+    var text=leadText(),comp=competitorFile();
+    var key=cacheKey(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email");
+    var file=(pdfCache.key===cacheKey("WhatsApp")&&pdfCache.file)?pdfCache.file:null;
+    if(!file){
+      msg.textContent="Preparing your filled quote PDF…";
+      try{file=await buildQuoteFile(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email");}
+      catch(err){msg.textContent="PDF could not be prepared — please call 647-832-8477.";return;}
     }
-    var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;
-    document.body.appendChild(a);a.click();a.remove();
-    msg.textContent=files.length>1?"Quote PDF downloaded — please attach it and your written quote in the app that opens.":"Quote PDF downloaded — please attach it in the app that opens.";
+    var files=comp?[file,comp]:[file];
+    // Web Share is the ONLY way to attach files to WhatsApp from a browser; wa.me cannot attach.
+    if(navigator.share&&navigator.canShare){
+      var payloads=[{files:files,title:"ShieldAlberta quote request",text:text},{files:files,title:"ShieldAlberta quote request"}];
+      if(comp)payloads.push({files:[file],title:"ShieldAlberta quote request",text:text});
+      for(var i=0;i<payloads.length;i++){
+        if(!navigator.canShare(payloads[i]))continue;
+        msg.textContent=payloads[i].files.length<files.length?"Choose WhatsApp — quote PDF attached. Please also attach your written quote in WhatsApp.":"Choose WhatsApp, Messages or email — PDF"+(comp?" and your written quote are":" is")+" attached. For email send to info@shieldalberta.com.";
+        try{await navigator.share(payloads[i]);return;}
+        catch(err){if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}}
+      }
+    }
+    files.forEach(function(f){var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();});
+    msg.textContent="This browser cannot attach files to WhatsApp directly. PDF"+(comp?" and written quote":"")+" downloaded — opening WhatsApp, please attach the downloaded file(s) there.";
     setTimeout(function(){
       if(kind==="whatsapp")location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text);
       else if(kind==="text")location.href="sms:+"+PHONE+"?&body="+encodeURIComponent(text);
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
-    },600);
+    },900);
   }
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
   document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("email");});
 
-  /* ---- address autocomplete (OpenStreetMap/Nominatim, Canada/Alberta bias, no API key) ---- */
+  /* ---- address autocomplete: preserve typed unit/house, postal only when exact ---- */
   (function(){
     var input=document.getElementById("fAddress"),list=document.getElementById("addrList");
-    var timer=null,ctrl=null,items=[],active=-1;
+    var timer=null,ctrl=null,items=[],active=-1,typedAtSearch="";
+    function parseTyped(q){
+      var unit="",rest=q.trim(),m;
+      if(m=rest.match(/^(?:unit|suite|ste\.?|#)\s*([A-Za-z0-9-]+)[,\s]+(.+)$/i)){unit=m[1];rest=m[2];}
+      else if(m=rest.match(/^([A-Za-z0-9]+)\s*-\s*(\d+\s+.+)$/)){unit=m[1];rest=m[2];}
+      var house="",hm=rest.match(/^(\d+[A-Za-z]?)(?:\s|,|$)/);
+      if(hm)house=hm[1];
+      return {unit:unit,house:house,rest:rest};
+    }
+    function format(item,typed){
+      var a=item.address||{},t=parseTyped(typed||"");
+      var road=a.road||a.pedestrian||a.footway||"";
+      var city=a.city||a.town||a.village||a.municipality||a.county||"";
+      var exactHouse=a.house_number&&t.house&&String(a.house_number).toLowerCase()===t.house.toLowerCase();
+      var house=t.house||a.house_number||"";
+      var street=(house?house+" ":"")+road;
+      if(t.unit)street="Unit "+t.unit+", "+street;
+      var parts=[street.trim(),city,a.state||"Alberta"];
+      if(exactHouse&&a.postcode)parts.push(a.postcode);
+      return parts.filter(Boolean).join(", ");
+    }
     function close(){list.hidden=true;list.innerHTML="";items=[];active=-1;input.setAttribute("aria-expanded","false");}
     function choose(item){
-      input.value=item.display_name.replace(/, Canada$/,"");
+      input.value=format(item,typedAtSearch);
       var a=item.address||{},city=a.city||a.town||a.village||a.municipality||"";
       var sel=document.getElementById("fCity");
       for(var i=0;i<sel.options.length;i++){if(sel.options[i].value.toLowerCase()===city.toLowerCase()){sel.value=sel.options[i].value;break;}}
       close();input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));input.focus();
     }
     function render(){
-      list.innerHTML="";active=-1;
-      items.forEach(function(item,i){
-        var li=document.createElement("li");li.setAttribute("role","option");li.textContent=item.display_name;
+      list.innerHTML="";active=-1;var seen={};
+      items=items.filter(function(item){var f=format(item,typedAtSearch);if(seen[f])return false;seen[f]=1;item._fmt=f;return true;});
+      items.forEach(function(item){
+        var li=document.createElement("li");li.setAttribute("role","option");li.textContent=item._fmt;
         li.addEventListener("mousedown",function(e){e.preventDefault();choose(item);});
         list.appendChild(li);
       });
       list.hidden=!items.length;input.setAttribute("aria-expanded",items.length?"true":"false");
     }
     input.addEventListener("input",function(){
-      var q=input.value.trim();clearTimeout(timer);
+      var q=input.value.trim();typedAtSearch=q;clearTimeout(timer);
       if(q.length<3){close();return;}
       timer=setTimeout(async function(){
         if(ctrl)ctrl.abort();ctrl=new AbortController();
         try{
-          var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=ca&viewbox="+encodeURIComponent("-115.6,54.6,-112.4,50.4")+"&bounded=0&q="+encodeURIComponent(q+", Alberta, Canada");
+          var t=parseTyped(q),search=t.rest;
+          var url="https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=ca&viewbox="+encodeURIComponent("-115.6,54.6,-112.4,50.4")+"&bounded=0&q="+encodeURIComponent(search+", Alberta, Canada");
           var res=await fetch(url,{signal:ctrl.signal,headers:{"Accept":"application/json"}});
           if(!res.ok)throw new Error("addr");
           items=await res.json();render();
