@@ -615,13 +615,13 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     }
     var files=comp?[file,comp]:[file];
     if(navigator.share&&navigator.canShare){
-      // Files-only FIRST: WhatsApp/Android often drops files when text+title are included.
-      var payloads=[{files:files},{files:[file]}];
+      try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);}catch(e){}
+      var payloads=[{files:files,text:text,title:"ShieldAlberta quote request"},{files:[file],text:text},{files:files},{files:[file]}];
       for(var i=0;i<payloads.length;i++){
         var can=false;try{can=navigator.canShare(payloads[i]);}catch(e){}
         if(!can)continue;
         msg.textContent="Share sheet opening — choose WhatsApp. PDF"+(payloads[i].files.length>1?" and your written quote are":" is")+" attached. Then paste/send the message in WhatsApp if asked.";
-        try{await navigator.share(payloads[i]);msg.textContent="Shared. If WhatsApp opened without the message text, send: "+text.split("\n")[0]+" — your details are in the attached PDF.";return;}
+        try{await navigator.share(payloads[i]);msg.textContent="Shared with PDF and message text. If WhatsApp shows only the PDF, long-press and paste — the default message was copied for you.";return;}
         catch(err){
           if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}
           msg.textContent="Share failed ("+(err&&err.name||"unknown")+"). Trying download instead…";
