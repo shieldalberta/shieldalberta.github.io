@@ -694,7 +694,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     }
     function format(f,typed){
       var p=f.properties||{},t=parseTyped(typed||"");
-      var road=f._road||validRoad(p,t);
+      var road=(f._road||validRoad(p,t)||"").split(";")[0].trim();
       var city=p.city||p.town||p.village||p.county||"";
       if(t.words.length&&(!road||road.toLowerCase().indexOf(t.words[0])<0))road=titleCase(t.words.join(" "));
       else if(t.words.length>1&&road&&t.words.some(function(w){return road.toLowerCase().indexOf(w)<0;}))road=titleCase(t.words.join(" "));
