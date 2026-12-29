@@ -137,6 +137,7 @@ h2{font-size:clamp(34px,4.5vw,48px);text-transform:uppercase;font-weight:700}
 .formcard .sub{color:var(--hero-muted);margin-bottom:26px}
 .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .field{display:flex;flex-direction:column;gap:6px}
+.field[hidden]{display:none!important}
 .field.full{grid-column:1/-1}
 .field label{font-weight:600;font-size:15px}
 .field input,.field select,.field textarea{background:#162636;border:1px solid var(--panel-line);border-radius:9px;color:#fff;padding:11px 13px;width:100%;min-height:48px}
@@ -365,7 +366,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
             </select></div>
           <div class="field full"><label for="fAddress">Business address *</label><input id="fAddress" name="address" autocomplete="street-address" placeholder="Street address" required></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
-        <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false">Beat my written quote</button>
+        <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
         <div class="form-actions quote-actions">
           <a class="btn btn-amber mobile-only" id="textLead" href="sms:+16478328477">💬 Text this quote</a>
@@ -480,7 +481,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   var quoteToggle=document.getElementById("quoteToggle");
   quoteToggle.addEventListener("click",function(){
     hasQuote=!hasQuote;
-    quoteToggle.setAttribute("aria-pressed",hasQuote?"true":"false");
+    quoteToggle.setAttribute("aria-pressed",hasQuote?"true":"false");quoteToggle.setAttribute("aria-expanded",hasQuote?"true":"false");
     document.getElementById("quoteAttachWrap").hidden=!hasQuote;
     if(hasQuote)document.getElementById("fQuoteFile").focus();
   });
