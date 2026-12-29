@@ -363,13 +363,37 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
               <option>As soon as possible</option><option>Within 2 weeks</option>
               <option>In 1–2 months</option><option>Opening / moving soon</option><option>Just planning / comparing quotes</option>
             </select></div>
-          <div class="field"><label for="fPrefTime">Preferred time to contact</label>
-            <select id="fPrefTime" name="preferred_time">
-              <option>Anytime</option><option>Morning</option><option>Afternoon</option><option>Evening</option>
-            </select></div>
           <div class="field"><label for="fPrefWay">Preferred way to contact</label>
             <select id="fPrefWay" name="preferred_way">
               <option>Phone call</option><option>Text</option><option>WhatsApp</option><option>Email</option>
+            </select></div>
+          <div class="field" id="prefTimeWrap"><label for="fPrefTime">Preferred time to contact</label>
+            <select id="fPrefTime" name="preferred_time">
+              <option>Anytime</option>
+              <option>12:00-1:00 AM</option>
+              <option>1:00-2:00 AM</option>
+              <option>2:00-3:00 AM</option>
+              <option>3:00-4:00 AM</option>
+              <option>4:00-5:00 AM</option>
+              <option>5:00-6:00 AM</option>
+              <option>6:00-7:00 AM</option>
+              <option>7:00-8:00 AM</option>
+              <option>8:00-9:00 AM</option>
+              <option>9:00-10:00 AM</option>
+              <option>10:00-11:00 AM</option>
+              <option>11:00 AM-12:00 PM</option>
+              <option>12:00-1:00 PM</option>
+              <option>1:00-2:00 PM</option>
+              <option>2:00-3:00 PM</option>
+              <option>3:00-4:00 PM</option>
+              <option>4:00-5:00 PM</option>
+              <option>5:00-6:00 PM</option>
+              <option>6:00-7:00 PM</option>
+              <option>7:00-8:00 PM</option>
+              <option>8:00-9:00 PM</option>
+              <option>9:00-10:00 PM</option>
+              <option>10:00-11:00 PM</option>
+              <option>11:00 PM-12:00 AM</option>
             </select></div>
           <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions © OpenStreetMap contributors</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
@@ -492,6 +516,9 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     document.getElementById("quoteAttachWrap").hidden=!hasQuote;
     if(hasQuote)document.getElementById("fQuoteFile").focus();
   });
+  var prefWay=document.getElementById("fPrefWay"),prefTimeWrap=document.getElementById("prefTimeWrap"),prefTime=document.getElementById("fPrefTime");
+  function syncPrefTime(){var phone=prefWay.value==="Phone call";prefTimeWrap.hidden=!phone;prefTime.disabled=!phone;}
+  prefWay.addEventListener("change",syncPrefTime);syncPrefTime();
   var DEFAULT_MESSAGE="Hello Shield Alberta Team,\n\nI'd like a free security system assessment and quote for my business.\n\nI've included my business details and selected system requirements.\nPlease review and get back to me.\n\nThank you!";
   function leadText(){return DEFAULT_MESSAGE;}
   function valid(){
@@ -529,7 +556,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     var r=planCalc();
     var typeMap={"Retail / convenience store":"Retail","Restaurant / café":"Restaurant","Office":"Office","Pharmacy / clinic":"Pharmacy","Salon / gym / services":"Salon","Warehouse / unit":"Warehouse","Other business":"Other_business"};
     return {name:v("fName"),mobile:v("fPhone"),email:"",business:v("fBiz"),address:v("fAddress"),
-      type:typeMap[v("fType")]||"Other_business",typeother:"",extra:"Preferred way: "+v("fPrefWay"),time:v("fPrefTime"),notes:v("fMsg"),
+      type:typeMap[v("fType")]||"Other_business",typeother:"",extra:"Preferred way: "+v("fPrefWay"),time:v("fPrefWay")==="Phone call"?v("fPrefTime"):"-",notes:v("fMsg"),
       doors:r.v.doors,windows:r.v.windows,rooms:r.v.rooms,cameras:r.v.cameras,people:r.v.people,
       locations:String(r.v.locations),app:extras.app,monitor:extras.monitoring,accept:false,
       sitecheck:true,beat:hasQuote,attached:!!(hasQuote&&document.getElementById("fQuoteFile").files[0]),contact:contact,city:v("fCity"),
