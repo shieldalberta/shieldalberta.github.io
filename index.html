@@ -395,7 +395,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
               <option>10:00-11:00 PM</option>
               <option>11:00 PM-12:00 AM</option>
             </select></div>
-          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions powered by Photon / OpenStreetMap — Google Places ready when API key added</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
+          <div class="field full"><label for="fAddress">Business address *</label><div class="addr-wrap"><input id="fAddress" name="address" autocomplete="off" placeholder="Start typing your street address" required role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="addrList"><ul class="addr-list" id="addrList" role="listbox" hidden></ul></div><span class="addr-attr">Address suggestions powered by Geoapify / OpenStreetMap</span></div><div class="field full"><label for="fMsg">Anything we should know? (doors, rooms, hours, existing system…)</label><textarea id="fMsg" name="message"></textarea></div>
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
@@ -733,13 +733,18 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         try{
           var t=parseTyped(q);
           var base="https://photon.komoot.io/api/?lang=en&lat=51.05&lon=-114.07&bbox=-120.5,48.9,-109.9,60.1";
-          var urls=[base+"&limit=15&q="+encodeURIComponent(t.rest)];
-          if(t.words.length)urls.push(base+"&limit=8&layer=street&q="+encodeURIComponent(t.words.join(" ")));
-          var datas=await Promise.all(urls.map(async function(url){
-            var res=await fetch(url,{signal:ctrl.signal});
-            if(!res.ok)throw new Error("addr");
-            return res.json();
-          }));
+          var geoUrl="https://api.geoapify.com/v1/geocode/autocomplete?text="+encodeURIComponent(q+", Alberta, Canada")+"&filter=countrycode:ca&bias=proximity:-114.07,51.05&format=json&limit=8&apiKey=78029f2b63cd45d2a6bcac4e5e9a6232";
+          var datas=[];
+          try{var gr=await fetch(geoUrl,{signal:ctrl.signal});if(gr.ok){var gd=await gr.json();datas=[{features:(gd.results||[]).map(function(r){return {properties:{housenumber:r.housenumber||"",street:r.street||"",name:r.name||"",city:r.city||r.county||"",state:r.state||"Alberta",postcode:r.postcode||"",country:r.country||"Canada",type:r.result_type||""}};})}];}}catch(e){if(e.name==="AbortError")throw e;}
+          if(!datas.length||!datas[0].features.length){
+            var urls=[base+"&limit=15&q="+encodeURIComponent(t.rest)];
+            if(t.words.length)urls.push(base+"&limit=8&layer=street&q="+encodeURIComponent(t.words.join(" ")));
+            datas=await Promise.all(urls.map(async function(url){
+              var res=await fetch(url,{signal:ctrl.signal});
+              if(!res.ok)throw new Error("addr");
+              return res.json();
+            }));
+          }
           items=[];
           datas.forEach(function(d){items=items.concat(d.features||[]);});
           render();
