@@ -613,7 +613,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       msg.textContent="PDF ready — tap "+(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email")+" again to send it with the PDF attached.";
       return;
     }
-    var files=comp?[file,comp]:[file];
+    var files=comp?[file,comp]:[file]; if(window.__saCover)files=[window.__saCover].concat(files);
     if(navigator.share&&navigator.canShare){
       try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);}catch(e){}
       var payloads=[{files:files,text:text,title:"ShieldAlberta quote request"},{files:[file],text:text},{files:files},{files:[file]}];
@@ -638,6 +638,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
     },1200);
   }
+  fetch("quote-cover.png").then(function(r){return r.blob();}).then(function(b){window.__saCover=new File([b],"ShieldAlberta_Message.png",{type:"image/png"});}).catch(function(){});
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
   document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("email");});
 
