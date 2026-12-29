@@ -603,6 +603,16 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   async function sendWithPdf(kind){
     if(!valid())return;
     var text=leadText(),comp=competitorFile();
+    if(kind==="whatsapp"||kind==="text"){
+      var stepKey="sa-"+kind+"-step-"+cacheKey(kind);
+      if(!sessionStorage.getItem(stepKey)){
+        sessionStorage.setItem(stepKey,"1");
+        msg.textContent="Step 1: send the default message in "+(kind==="whatsapp"?"WhatsApp":"Text")+", then come back and tap the same button again — Step 2 attaches your PDF. Both will be in the same chat.";
+        location.href=kind==="whatsapp"?"https://wa.me/"+PHONE+"?text="+encodeURIComponent(text):"sms:+"+PHONE+"?&body="+encodeURIComponent(text);
+        return;
+      }
+      sessionStorage.removeItem(stepKey);
+    }
     var contact=kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email";
     var file=(pdfCache.key===cacheKey("WhatsApp")&&pdfCache.file)?pdfCache.file:null;
     if(!file){
