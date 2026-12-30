@@ -621,16 +621,16 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       for(var i=0;i<payloads.length;i++){
         var can=false;try{can=navigator.canShare(payloads[i]);}catch(e){}
         if(!can)continue;
-        msg.textContent="Share sheet opening — choose WhatsApp. PDF"+(payloads[i].files.length>1?" and your written quote are":" is")+" attached. Then paste/send the message in WhatsApp if asked.";
-        try{await navigator.share(payloads[i]);msg.textContent="Shared with PDF and message text. If WhatsApp shows only the PDF, long-press and paste — the default message was copied for you.";return;}
+        msg.textContent="Share sheet opening — choose "+contact+". PDF"+(payloads[i].files.length>1?" and your written quote are":" is")+" attached.";
+        try{await navigator.share(payloads[i]);msg.textContent="Shared with PDF and message text."+(kind==="whatsapp"?" If WhatsApp shows only the PDF, long-press and paste — the default message was copied for you.":"");return;}
         catch(err){
           if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}
           msg.textContent="Share failed ("+(err&&err.name||"unknown")+"). Trying download instead…";
         }
       }
-      msg.textContent="This browser/app cannot share files (common in Facebook/Instagram/Gmail in-app browsers). Open shieldalberta.com in Chrome/Safari for one-tap WhatsApp attach — or use the downloaded PDF below.";
+      msg.textContent="This browser/app cannot share files (common in Facebook/Instagram/Gmail in-app browsers). Open shieldalberta.com in Chrome/Safari for one-tap "+contact+" attach — or use the downloaded PDF below.";
     }else{
-      msg.textContent="This browser/app cannot share files to WhatsApp (common in in-app browsers). Open in Chrome/Safari for one-tap attach — PDF downloaded below to attach manually.";
+      msg.textContent="This browser/app cannot share files to "+contact+" (common in in-app browsers). Open in Chrome/Safari for one-tap attach — PDF downloaded below to attach manually.";
     }
     files.forEach(function(f){var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();});
     setTimeout(function(){
