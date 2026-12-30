@@ -201,7 +201,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
 .btn-call{background:#2ea36b;color:#fff}
 .btn-copy{background:transparent;border-color:#3d5268;color:#fff}
 #copyFallback{width:100%;min-height:110px;margin-top:12px;background:#162636;border:1px solid var(--panel-line);border-radius:9px;color:#fff;padding:11px 13px}
-@media(min-width:900px){.mobile-only{display:none!important}}@media(max-width:900px){.desktop-only{display:none!important}}[hidden]{display:none!important}.email-note{grid-column:1/-1;border:1px solid var(--amber);border-radius:10px;padding:10px 14px;color:var(--amber);font-weight:600;font-size:.95rem;text-align:left;margin:0}
+@media(min-width:900px){.mobile-only{display:none!important}}@media(max-width:900px){.desktop-only{display:none!important}}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -402,10 +402,9 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         <div class="form-actions quote-actions">
           <button type="button" class="btn btn-amber mobile-only" id="textLead">💬 Text this quote</button>
           <button type="button" class="btn btn-whatsapp mobile-only" id="whatsappLead">🟢 WhatsApp this quote</button>
-          <button type="button" class="btn btn-email" id="emailLead">✉️ Email this quote</button>
+          <button type="button" class="btn btn-email" id="emailLead" style="white-space:normal!important;line-height:1.35">✉️ Email this quote<span class="desktop-only" style="display:block;font-size:.82em;font-weight:600;opacity:.85;margin-top:2px">📎 PDF will download — attach ShieldAlberta_Quote_Request.pdf in the email that opens, then send</span></button>
           <a class="btn btn-call" id="callLead" href="tel:+16478328477">📞 Call 647-832-8477</a>
           <div id="emailChoices" hidden style="display:flex;gap:10px;justify-content:center"><button type="button" id="gmailLead" aria-label="Open Gmail" style="flex:1;max-width:220px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;border:1px solid #d8dee9;background:#fff;color:#202124;font-weight:700;cursor:pointer"><svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true"><path fill="#4285F4" d="M2 20V6l4 3v11z"/><path fill="#34A853" d="M22 20V9l4-3v14z"/><path fill="#FBBC04" d="M22 4v5l-4-3V3z"/><path fill="#EA4335" d="M6 9V4L14 10l4-4v3l-4 3z"/><path fill="#C5221F" d="M2 6V4l4 2v3z"/></svg>Gmail</button><button type="button" id="outlookLead" aria-label="Open Outlook" style="flex:1;max-width:220px;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px;border-radius:12px;border:1px solid #b8d4f0;background:#fff;color:#0f4c8c;font-weight:700;cursor:pointer"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="9" y="5" width="16" height="18" rx="2" fill="#28A8EA"/><path fill="#0364B8" d="M9 8l8 6 8-6v3l-8 6-8-6z"/><rect x="2" y="6" width="14" height="16" rx="2" fill="#0F6CBD"/><text x="9" y="19" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">O</text></svg>Outlook</button></div>
-          <p class="email-note desktop-only">📎 Your PDF will download — attach the downloaded ShieldAlberta_Quote_Request.pdf in the email that opens, then send.</p>
         </div>
         <p id="formMsg" role="status" aria-live="polite"></p>
       </form>
