@@ -610,7 +610,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
     if(!file){schedulePdfCache();msg.textContent="Preparing your filled quote PDF — tap the same button again in a second and the share sheet will open with the PDF attached.";return;}
     var files=comp?[file,comp]:[file];
     try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);}catch(e){}
-    var payloads=[{files:files,text:text,title:"ShieldAlberta quote request"},{files:[file],text:text},{files:files},{files:[file]}];
+    var payloads=[{files:files,title:"Shield Alberta Quote Request",text:text},{files:files,text:text},{files:files,title:"Shield Alberta Quote Request"},{files:files}];
     for(var i=0;i<payloads.length;i++){
       var p=payloads[i];
       if(navigator.canShare&&navigator.canShare(p)){
