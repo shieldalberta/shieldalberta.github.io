@@ -605,40 +605,30 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
   async function sendWithPdf(kind){
     if(!valid())return;
     var text=leadText(),comp=competitorFile();
-    var contact=kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":kind==="share"?"Share":"Email";
+    var contact=kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email";
     var file=(pdfCache.key===cacheKey("WhatsApp")&&pdfCache.file)?pdfCache.file:null;
-    if(!file){
-      // Do NOT await then share: mobile browsers drop user-activation and share fails silently.
-      msg.textContent="Preparing your filled quote PDF — tap the same button again in a second and the share sheet will open with the PDF attached.";
-      schedulePdfCache();
-      try{await buildQuoteFile(contact).then(function(f){pdfCache={key:cacheKey("WhatsApp"),file:f,promise:null};});}catch(e){}
-      msg.textContent="PDF ready — tap "+(kind==="share"?"Get a Quote":contact)+" again to send it with the PDF attached.";
-      return;
-    }
+    if(!file){schedulePdfCache();msg.textContent="Preparing your filled quote PDF — tap the same button again in a second and the share sheet will open with the PDF attached.";return;}
     var files=comp?[file,comp]:[file];
-    if(navigator.share&&navigator.canShare){
-      try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);}catch(e){}
-      var payloads=[{files:files,text:text,title:"ShieldAlberta quote request"},{files:[file],text:text},{files:files},{files:[file]}];
-      for(var i=0;i<payloads.length;i++){
-        var can=false;try{can=navigator.canShare(payloads[i]);}catch(e){}
-        if(!can)continue;
-        msg.textContent=kind==="share"?"Share sheet opening — choose how to send. PDF is attached.":"Share sheet opening — choose "+contact+". PDF"+(payloads[i].files.length>1?" and your written quote are":" is")+" attached.";
-        try{await navigator.share(payloads[i]);msg.textContent="Shared with PDF and message text."+(kind==="whatsapp"?" If WhatsApp shows only the PDF, long-press and paste — the default message was copied for you.":"");return;}
-        catch(err){
-          if(err&&err.name==="AbortError"){msg.textContent="Share cancelled — tap again when ready.";return;}
-          msg.textContent="Share failed ("+(err&&err.name||"unknown")+"). Trying download instead…";
-        }
+    try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);}catch(e){}
+    var payloads=[{files:files,text:text,title:"ShieldAlberta quote request"},{files:[file],text:text},{files:files},{files:[file]}];
+    for(var i=0;i<payloads.length;i++){
+      var p=payloads[i];
+      if(navigator.canShare&&navigator.canShare(p)){
+        msg.textContent="Share sheet opening — choose "+contact+".";
+        try{await navigator.share(p);msg.textContent="Shared with PDF and message text."+(kind==="whatsapp"?" If WhatsApp dropped the text, long-press and Paste — the message was copied for you.":"");return;}
+        catch(e){if(e&&e.name==="AbortError"){msg.textContent="Share cancelled — tap "+contact+" again when ready.";return;}}
       }
+    }
+    if(!navigator.share||!navigator.canShare){
       msg.textContent="This browser/app cannot share files (common in Facebook/Instagram/Gmail in-app browsers). Open shieldalberta.com in Chrome/Safari for one-tap "+contact+" attach — or use the downloaded PDF below.";
     }else{
-      msg.textContent="This browser/app cannot share files to "+contact+" (common in in-app browsers). Open in Chrome/Safari for one-tap attach — PDF downloaded below to attach manually.";
+      msg.textContent="This browser cannot attach the PDF in one tap. Use the downloaded PDF below and attach it in "+contact+". The message text was copied — paste it with the PDF.";
     }
-    files.forEach(function(f){var a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();});
-    setTimeout(function(){
-      if(kind==="whatsapp")location.href="https://wa.me/"+PHONE+"?text="+encodeURIComponent(text+"\n\n(Please attach the downloaded ShieldAlberta_Quote_Request.pdf)");
-      else if(kind==="text")location.href="sms:+"+PHONE+"?&body="+encodeURIComponent(text);
-      else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
-    },1200);
+    var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+    if(comp){var b=document.createElement("a");b.href=URL.createObjectURL(comp);b.download=comp.name;document.body.appendChild(b);b.click();b.remove();}
+    if(kind==="whatsapp"){window.open("https://wa.me/"+PHONE+"?text="+encodeURIComponent(text),"_blank");}
+    else if(kind==="text"){location.href="sms:+"+PHONE+"?&body="+encodeURIComponent(text);}
+    else{location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);}
   }
   document.getElementById("getQuoteLead").addEventListener("click",function(){sendWithPdf("whatsapp");});
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
