@@ -201,7 +201,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
 .btn-call{background:#2ea36b;color:#fff}
 .btn-copy{background:transparent;border-color:#3d5268;color:#fff}
 #copyFallback{width:100%;min-height:110px;margin-top:12px;background:#162636;border:1px solid var(--panel-line);border-radius:9px;color:#fff;padding:11px 13px}
-@media(min-width:900px){.mobile-only{display:none!important}}@media(max-width:900px){.desktop-only{display:none!important}}[hidden]{display:none!important}
+@media(min-width:900px){.mobile-only{display:none!important}}@media(max-width:900px){.desktop-only{display:none!important}.mobile-collapsed #textLead,.mobile-collapsed #whatsappLead,.mobile-collapsed #emailLead,.mobile-collapsed #callLead{display:none!important}}[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -399,7 +399,8 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
         </div>
         <button type="button" class="quote-toggle" id="quoteToggle" aria-pressed="false" aria-controls="quoteAttachWrap" aria-expanded="false">Beat my written quote</button>
         <div class="field full" id="quoteAttachWrap" hidden><label for="fQuoteFile">Attach your written quote</label><input id="fQuoteFile" name="written_quote" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"><p class="sub" style="margin:6px 0 0">It will be included when you send via WhatsApp or email where your device supports attachments — otherwise please attach it in the app that opens.</p></div>
-        <div class="form-actions quote-actions">
+        <div class="form-actions quote-actions mobile-collapsed" id="quoteActions">
+          <button type="button" class="btn btn-email mobile-only" id="getQuoteLead" aria-expanded="false">Get a quote</button>
           <button type="button" class="btn btn-amber mobile-only" id="textLead">💬 Text this quote</button>
           <button type="button" class="btn btn-whatsapp mobile-only" id="whatsappLead">🟢 WhatsApp this quote</button>
           <button type="button" class="btn btn-email" id="emailLead" style="white-space:normal!important;line-height:1.35;flex-direction:column;gap:2px">✉️ Email Quote Request<span class="desktop-only" style="display:block;font-size:.82em;font-weight:600;opacity:.85;margin-top:2px">📎 PDF will download — attach ShieldAlberta_Quote_Request.pdf in the email that opens, then send</span></button>
@@ -639,6 +640,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
     },1200);
   }
+  document.getElementById("getQuoteLead").addEventListener("click",function(){if(!valid())return;document.getElementById("quoteActions").classList.remove("mobile-collapsed");this.style.display="none";this.setAttribute("aria-expanded","true");msg.textContent="Choose how to send your quote request:";});
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
   document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();if(window.matchMedia("(max-width:900px)").matches){sendWithPdf("email");return;}if(!valid())return;document.getElementById("emailChoices").hidden=false;msg.textContent="Choose Gmail or Outlook. Your PDF will download — attach it in the email that opens.";});
   async function openEmailChoice(kind){if(!valid())return;var file=await buildQuoteFile("Email");var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();var comp=competitorFile();if(comp){var b=document.createElement("a");b.href=URL.createObjectURL(comp);b.download=comp.name;document.body.appendChild(b);b.click();b.remove();}var subject=encodeURIComponent("ShieldAlberta quote request");var body=encodeURIComponent(DEFAULT_MESSAGE);var url=kind==="gmail"?"https://mail.google.com/mail/?view=cm&fs=1&to=info@shieldalberta.com&su="+subject+"&body="+body:"https://outlook.live.com/mail/0/deeplink/compose?to=info@shieldalberta.com&subject="+subject+"&body="+body;window.open(url,"_blank");msg.textContent="Email opened with message ready. Attach the downloaded ShieldAlberta_Quote_Request.pdf, then send.";}
