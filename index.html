@@ -614,7 +614,7 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       msg.textContent="PDF ready — tap "+(kind==="whatsapp"?"WhatsApp":kind==="text"?"Text":"Email")+" again to send it with the PDF attached.";
       return;
     }
-    var files=comp?[file,comp]:[file]; if(window.__saCover)files=[window.__saCover].concat(files);
+    var files=comp?[file,comp]:[file];
     if(navigator.share&&navigator.canShare){
       try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text);}catch(e){}
       var payloads=[{files:files,text:text,title:"ShieldAlberta quote request"},{files:[file],text:text},{files:files},{files:[file]}];
@@ -639,7 +639,6 @@ footer a{color:var(--amber);font-weight:700;text-decoration:none}
       else location.href="mailto:info@shieldalberta.com?subject="+encodeURIComponent("ShieldAlberta quote request")+"&body="+encodeURIComponent(text);
     },1200);
   }
-  fetch("quote-cover.png").then(function(r){return r.blob();}).then(function(b){window.__saCover=new File([b],"ShieldAlberta_Message.png",{type:"image/png"});}).catch(function(){});
   document.getElementById("whatsappLead").addEventListener("click",function(e){e.preventDefault();sendWithPdf("whatsapp");});
   document.getElementById("emailLead").addEventListener("click",function(e){e.preventDefault();if(window.matchMedia("(max-width:900px)").matches){sendWithPdf("email");return;}if(!valid())return;document.getElementById("emailChoices").hidden=false;msg.textContent="Choose Gmail or Outlook. Your PDF will download — attach it in the email that opens.";});
   async function openEmailChoice(kind){if(!valid())return;var file=await buildQuoteFile("Email");var a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=file.name;document.body.appendChild(a);a.click();a.remove();var comp=competitorFile();if(comp){var b=document.createElement("a");b.href=URL.createObjectURL(comp);b.download=comp.name;document.body.appendChild(b);b.click();b.remove();}var subject=encodeURIComponent("ShieldAlberta quote request");var body=encodeURIComponent(DEFAULT_MESSAGE);var url=kind==="gmail"?"https://mail.google.com/mail/?view=cm&fs=1&to=info@shieldalberta.com&su="+subject+"&body="+body:"https://outlook.live.com/mail/0/deeplink/compose?to=info@shieldalberta.com&subject="+subject+"&body="+body;window.open(url,"_blank");msg.textContent="Email opened with message ready. Attach the downloaded ShieldAlberta_Quote_Request.pdf, then send.";}
